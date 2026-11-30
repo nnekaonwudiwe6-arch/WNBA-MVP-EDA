@@ -6,24 +6,32 @@
 ## Introduction
 
 The WNBA MVP race for the past few years has been majorly an A’ja Wilson
-trophy. With her winning
+trophy. With her winning the award 5 times in the last 7 seasons and the
+last 3 being in a row. How can we compare her stats to other All-WNBA
+players from this past season? What if we removed her from playing this
+past year? Who would win?
 
-## Importing Data
+## Importing & Loading Data
 
 ``` python
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
+
+wnba_stats = pd.read_csv("/Users/nnekaonwudiwe/Desktop/Machine_Learning/Project_Info/combined_wnba_data.csv")
 ```
 
-## Loading Data
+## Data Overview
 
 ``` python
-wnba_stats = pd.read_csv("/Users/nnekaonwudiwe/Desktop/Machine_Learning/Project_Info/combined_wnba_data.csv")
-
+wnba_stats.shape
 wnba_stats.dtypes
 wnba_stats.info()
 wnba_stats.columns
+
+print(wnba_stats['full_name'].nunique())
+
+print(wnba_stats[['avg_avg_points','avg_games_played','avg_field_goal_pct','avg_avg_assists','avg_avg_rebounds']].describe())
 ```
 
     <class 'pandas.DataFrame'>
@@ -112,35 +120,112 @@ wnba_stats.columns
      78  year                                                                        132 non-null    float64
     dtypes: float64(51), int64(10), str(18)
     memory usage: 1.0 MB
+    201
+           avg_avg_points  avg_games_played  avg_field_goal_pct  avg_avg_assists  \
+    count     1168.000000       1168.000000         1168.000000      1168.000000   
+    mean         9.475171         28.690068           43.332363         2.126884   
+    std          5.997120         11.553378           10.131808         1.698847   
+    min          0.000000          1.000000            0.000000         0.000000   
+    25%          4.500000         22.000000           38.900000         0.900000   
+    50%          8.500000         32.000000           43.300000         1.800000   
+    75%         14.000000         38.000000           48.925000         2.900000   
+    max         26.900000         45.000000          100.000000        10.000000   
 
-    Index(['Unnamed: 0.1', 'Unnamed: 0', 'season.x', 'athlete_id', 'team_id.x',
-           'team_slug', 'avg_games_played', 'avg_games_started', 'avg_avg_minutes',
-           'avg_avg_points', 'avg_avg_offensive_rebounds',
-           'avg_avg_defensive_rebounds', 'avg_avg_rebounds', 'avg_avg_assists',
-           'avg_avg_steals', 'avg_avg_blocks', 'avg_avg_turnovers',
-           'avg_avg_field_goals_made_avg_field_goals_attempted',
-           'avg_field_goal_pct',
-           'avg_avg_three_point_field_goals_made_avg_three_point_field_goals_attempted',
-           'avg_three_point_field_goal_pct',
-           'avg_avg_free_throws_made_avg_free_throws_attempted',
-           'avg_free_throw_pct', 'avg_avg_fouls', 'tot_points',
-           'tot_offensive_rebounds', 'tot_defensive_rebounds',
-           'tot_total_rebounds', 'tot_assists', 'tot_steals', 'tot_blocks',
-           'tot_turnovers', 'tot_field_goals_made_field_goals_attempted',
-           'tot_field_goal_pct',
-           'tot_three_point_field_goals_made_three_point_field_goals_attempted',
-           'tot_three_point_field_goal_pct',
-           'tot_free_throws_made_free_throws_attempted', 'tot_free_throw_pct',
-           'tot_fouls', 'misc_double_double', 'misc_triple_double',
-           'misc_assist_turnover_ratio', 'misc_steal_turnover_ratio',
-           'misc_scoring_efficiency', 'misc_shooting_efficiency',
-           'misc_technical_fouls', 'misc_flagrant_fouls', 'misc_disqualifications',
-           'misc_ejections', 'full_name', 'jersey', 'position_abbrev',
-           'position_name', 'height', 'weight', 'age', 'birth_date', 'birth_place',
-           'headshot', 'link_web', 'status', 'team_id.y', 'season.y', 'league',
-           'award_id', 'name', 'description', 'team_id', 'athlete_ref', 'team_ref',
-           'Rank', 'Player', 'First', 'Pts Won', 'Pts Max', 'Share', 'WS', 'WS/48',
-           'year'],
-          dtype='str')
+           avg_avg_rebounds  
+    count       1168.000000  
+    mean           3.909846  
+    std            2.571236  
+    min            0.000000  
+    25%            1.900000  
+    50%            3.300000  
+    75%            5.200000  
+    max           13.100000  
+
+## HeatMap of 2025 WNBA MVP Candidates
+
+The Heatmap below is used to show the All-WNBA First team Selections for
+the 2025 season. In addition, I added Breanna Stewart who spent a lot of
+time injured but arguably would have been a top candidate. The heatmap
+compares players’ statistics to each other in the year where A’ja Wilson
+was heavily compared to Naphessa Collier. It was a nail biter race up
+until Napheesa got injured. Her lack of availability while A’ja Wilson
+was peaking did not help her MVP case. Across the numbers, A’ja leads in
+Points,Rebounds, Steals and Blocks. Alyssa Thomas leads in assists and
+FG%. These differences highlight the importance of considering multiple
+performance indicators when evaluating MVP candidates.
+
+``` python
+wnba_stats_2025 = wnba_stats[wnba_stats["season.x"] == 2025].copy()
+
+players = [
+   "A'ja Wilson",
+   "Napheesa Collier",
+   "Breanna Stewart",
+   "Alyssa Thomas",
+   "Kelsey Mitchell",
+   "Allisha Gray"
+]
+
+heatmap_df = wnba_stats_2025[wnba_stats_2025["full_name"].isin(players)].copy()
+
+
+heatmap_df = heatmap_df[
+   [
+       "full_name",
+       'avg_avg_minutes',
+       'avg_games_played',
+       "avg_avg_points",
+       "avg_avg_rebounds",
+       "avg_avg_assists",
+       "avg_avg_steals",
+       "avg_avg_blocks",
+       "avg_field_goal_pct"
+   ]
+]
+
+heatmap_df = heatmap_df.rename(columns={
+   "full_name": "Player",
+   'avg_avg_minutes': "Minutes",
+   'avg_games_played': "Games Played",
+   "avg_avg_points": "Points",
+   "avg_avg_rebounds": "Rebounds",
+   "avg_avg_assists": "Assists",
+   "avg_avg_steals": "Steals",
+   "avg_avg_blocks": "Blocks",
+   "avg_field_goal_pct": "FG%"
+})
+
+
+heatmap_df = heatmap_df.drop_duplicates(subset=["Player"])
+
+
+heatmap_df = heatmap_df.set_index("Player")
+
+
+heatmap_scaled = (heatmap_df - heatmap_df.min()) / (heatmap_df.max() - heatmap_df.min())
+
+
+plt.figure(figsize=(10, 6))
+
+
+sns.heatmap(
+   heatmap_scaled,
+   annot=heatmap_df,
+   fmt=".1f",
+   cmap="Purples",
+   vmin=0,
+   vmax=1,
+   linewidths=0.5
+)
+
+
+plt.title("2025 WNBA MVP Candidate Comparison Heatmap", fontsize=14)
+plt.xlabel("Statistic")
+plt.ylabel("Player")
+plt.tight_layout()
+plt.show()
+```
+
+![](readme_files/figure-commonmark/cell-4-output-1.png)
 
 ## EDA

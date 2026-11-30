@@ -7,26 +7,107 @@ format: gfm
 ## WNBA MVP 
 
 ## Introduction
-The WNBA MVP race for the past few years has been majorly an A'ja Wilson trophy. With her winning
+The WNBA MVP race for the past few years has been majorly an A'ja Wilson trophy. With her winning the award 5 times in the last 7 seasons and the last 3 being in a row. How can we compare her stats to other All-WNBA players from this past season? What if we removed her from playing this past year? Who would win? 
 
-## Importing Data
+## Importing & Loading Data
 ```{python}
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
+
+wnba_stats = pd.read_csv("/Users/nnekaonwudiwe/Desktop/Machine_Learning/Project_Info/combined_wnba_data.csv")
 ```
 
-## Loading Data
+## Data Overview
 ```{python}
-wnba_stats = pd.read_csv("/Users/nnekaonwudiwe/Desktop/Machine_Learning/Project_Info/combined_wnba_data.csv")
 
+wnba_stats.shape
 wnba_stats.dtypes
 wnba_stats.info()
 wnba_stats.columns
+
+print(wnba_stats['full_name'].nunique())
+
+print(wnba_stats[['avg_avg_points','avg_games_played','avg_field_goal_pct','avg_avg_assists','avg_avg_rebounds']].describe())
+
 ```
 
 
+## HeatMap of 2025 WNBA MVP Candidates
+
+The Heatmap below is used to show the All-WNBA First team Selections for the 2025 season. In addition, I added Breanna Stewart who spent a lot of time injured but arguably would have been a top candidate. The heatmap compares players' statistics to each other in the year where A’ja Wilson was heavily compared to Naphessa Collier. It was a nail biter race up until Napheesa got injured. Her lack of availability while A’ja Wilson was peaking did not help her MVP case. Across the numbers, A’ja leads in Points,Rebounds, Steals and Blocks. Alyssa Thomas leads in assists and FG%. These differences highlight the importance of considering multiple performance indicators when evaluating MVP candidates. 
+
 ```{python}
+
+wnba_stats_2025 = wnba_stats[wnba_stats["season.x"] == 2025].copy()
+
+players = [
+   "A'ja Wilson",
+   "Napheesa Collier",
+   "Breanna Stewart",
+   "Alyssa Thomas",
+   "Kelsey Mitchell",
+   "Allisha Gray"
+]
+
+heatmap_df = wnba_stats_2025[wnba_stats_2025["full_name"].isin(players)].copy()
+
+
+heatmap_df = heatmap_df[
+   [
+       "full_name",
+       'avg_avg_minutes',
+       'avg_games_played',
+       "avg_avg_points",
+       "avg_avg_rebounds",
+       "avg_avg_assists",
+       "avg_avg_steals",
+       "avg_avg_blocks",
+       "avg_field_goal_pct"
+   ]
+]
+
+heatmap_df = heatmap_df.rename(columns={
+   "full_name": "Player",
+   'avg_avg_minutes': "Minutes",
+   'avg_games_played': "Games Played",
+   "avg_avg_points": "Points",
+   "avg_avg_rebounds": "Rebounds",
+   "avg_avg_assists": "Assists",
+   "avg_avg_steals": "Steals",
+   "avg_avg_blocks": "Blocks",
+   "avg_field_goal_pct": "FG%"
+})
+
+
+heatmap_df = heatmap_df.drop_duplicates(subset=["Player"])
+
+
+heatmap_df = heatmap_df.set_index("Player")
+
+
+heatmap_scaled = (heatmap_df - heatmap_df.min()) / (heatmap_df.max() - heatmap_df.min())
+
+
+plt.figure(figsize=(10, 6))
+
+
+sns.heatmap(
+   heatmap_scaled,
+   annot=heatmap_df,
+   fmt=".1f",
+   cmap="Purples",
+   vmin=0,
+   vmax=1,
+   linewidths=0.5
+)
+
+
+plt.title("2025 WNBA MVP Candidate Comparison Heatmap", fontsize=14)
+plt.xlabel("Statistic")
+plt.ylabel("Player")
+plt.tight_layout()
+plt.show()
 
 
 ```
