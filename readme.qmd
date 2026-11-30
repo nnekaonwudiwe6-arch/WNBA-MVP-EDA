@@ -5,7 +5,29 @@ format: gfm
 
 
 ## WNBA MVP 
+
+## Introduction
+The WNBA MVP race for the past few years has been majorly an A'ja Wilson trophy. With her winning
+
+## Importing Data
 ```{python}
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+```
+
+## Loading Data
+```{python}
+wnba_stats = pd.read_csv("/Users/nnekaonwudiwe/Desktop/Machine_Learning/Project_Info/combined_wnba_data.csv")
+
+wnba_stats.dtypes
+wnba_stats.info()
+wnba_stats.columns
+```
+
+
+```{python}
+
 
 ```
 
