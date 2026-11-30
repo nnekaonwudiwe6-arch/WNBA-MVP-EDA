@@ -1,7 +1,5 @@
-# Untitled
+# WNBA MVP Analysis
 
-
-## WNBA MVP
 
 ## Introduction
 
@@ -27,7 +25,6 @@ wnba_stats = pd.read_csv("/Users/nnekaonwudiwe/Desktop/Machine_Learning/Project_
 wnba_stats.shape
 wnba_stats.dtypes
 wnba_stats.info()
-wnba_stats.columns
 
 print(wnba_stats['full_name'].nunique())
 
@@ -141,6 +138,44 @@ print(wnba_stats[['avg_avg_points','avg_games_played','avg_field_goal_pct','avg_
     75%            5.200000  
     max           13.100000  
 
+## EDA
+
+I noticed that my dataset had columns completely empty. I dropped those
+columns and recheck the shape of my data. Some columns have multiple
+missing values due to them not earning shares of the MVP award votes.
+Some rows look like duplicates since the award column is exploded. Eaxh
+award has its own line for each player for each season. Someone like
+A’ja Wilson might have ten lines in 2025 due to the plethora of awards
+she’s won.
+
+``` python
+wnba_stats.isna().sum().sort_values(ascending=False)
+
+empty_cols = wnba_stats.columns[wnba_stats.isna().all()]
+print(empty_cols.tolist())
+print("Number of empty columns:", len(empty_cols))
+
+wnba_stats = wnba_stats.drop(columns=empty_cols)
+
+print(wnba_stats.shape)
+print(wnba_stats.isna().sum().sort_values(ascending=False).head(10))
+```
+
+    ['avg_avg_field_goals_made_avg_field_goals_attempted', 'avg_avg_three_point_field_goals_made_avg_three_point_field_goals_attempted', 'avg_avg_free_throws_made_avg_free_throws_attempted', 'tot_field_goals_made_field_goals_attempted', 'tot_three_point_field_goals_made_three_point_field_goals_attempted', 'tot_free_throws_made_free_throws_attempted']
+    Number of empty columns: 6
+    (1168, 73)
+    year       1036
+    WS/48      1036
+    WS         1036
+    Share      1036
+    Pts Max    1036
+    Pts Won    1036
+    First      1036
+    Player     1036
+    Rank       1036
+    team_id     868
+    dtype: int64
+
 ## HeatMap of 2025 WNBA MVP Candidates
 
 The Heatmap below is used to show the All-WNBA First team Selections for
@@ -226,6 +261,80 @@ plt.tight_layout()
 plt.show()
 ```
 
-![](readme_files/figure-commonmark/cell-4-output-1.png)
+![](readme_files/figure-commonmark/cell-5-output-1.png)
 
-## EDA
+## MVP Voting Share vs. Player Performance
+
+``` python
+mvp_2025 = wnba_stats[
+    (wnba_stats["season.x"] == 2025) &
+    (wnba_stats["Share"].notna())
+].copy()
+
+mvp_2025 = mvp_2025.drop_duplicates(
+    subset=["athlete_id", "season.x"]
+)
+print(mvp_2025.shape)
+
+print(
+    mvp_2025[
+        ["full_name", "avg_avg_points", "Share", "Rank"]
+    ].sort_values("Share", ascending=False)
+)
+```
+
+    (13, 73)
+                full_name  avg_avg_points  Share Rank
+    795       A'ja Wilson            23.4  0.912    1
+    809  Napheesa Collier            22.9  0.742    2
+    754     Alyssa Thomas            15.4  0.543    3
+    779      Allisha Gray            18.4  0.250    4
+    788   Kelsey Mitchell            20.2  0.129    5
+    742    Nneka Ogwumike            18.3  0.007   6T
+    855     Aliyah Boston            15.0  0.007   6T
+    820      Jackie Young            16.5  0.003    8
+    761     Dearica Hamby            18.4  0.001   9T
+    771   Breanna Stewart            18.3  0.001   9T
+    838      Rhyne Howard            17.5  0.001   9T
+    849   Veronica Burton            11.9  0.001   9T
+    874    Rickea Jackson            14.7  0.001   9T
+
+## MVP Voting Share vs. Player Scoring Performance (Visualization)
+
+I created a scatterplot that shows the relationship between a Players
+points averages and the share of MVP votes that they got. The question
+to ask is “Does a player Points Per Game affect the MVP voting results?”
+The scatterplot shows that when you average more points, you get more
+votes. The two individuals with the highest voter shares also averaged
+the most points per game. The is the 3rd in voting shares: Alyssa
+Thomas. She was in the bottom four in PPG for the people who recieved
+shares. This is because of her other high averages shown in the heatmap
+and overall win-loss record for the season.
+
+``` python
+plt.figure(figsize=(10, 6))
+
+sns.scatterplot(
+    data=mvp_2025,
+    x="avg_avg_points",
+    y="Share",
+    s=100
+)
+top_5 = mvp_2025.sort_values("Share", ascending=False).head(5)
+
+for _, row in top_5.iterrows():
+    plt.annotate(
+        row["full_name"],
+        (row["avg_avg_points"], row["Share"]),
+        xytext=(5, 5),
+        textcoords="offset points",
+        fontsize=8
+    )
+plt.title("2025 WNBA: Scoring vs MVP Voting Share")
+plt.xlabel("Points Per Game")
+plt.ylabel("MVP Voting Share")
+plt.xlim(11, 26)
+plt.show()
+```
+
+![](readme_files/figure-commonmark/cell-7-output-1.png)
