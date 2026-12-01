@@ -24,14 +24,31 @@ wnba_stats = pd.read_csv("/Users/nnekaonwudiwe/Desktop/Machine_Learning/Project_
 ## Data Overview
 
 ``` python
-wnba_stats.shape
-wnba_stats.dtypes
+print(wnba_stats.shape)
+print(wnba_stats.dtypes.head(15))
 
 print(wnba_stats['full_name'].nunique())
 
 print(wnba_stats[['avg_avg_points','avg_games_played','avg_field_goal_pct','avg_avg_assists','avg_avg_rebounds']].describe())
 ```
 
+    (1168, 79)
+    Unnamed: 0.1                    int64
+    Unnamed: 0                      int64
+    season.x                        int64
+    athlete_id                      int64
+    team_id.x                     float64
+    team_slug                         str
+    avg_games_played                int64
+    avg_games_started               int64
+    avg_avg_minutes               float64
+    avg_avg_points                float64
+    avg_avg_offensive_rebounds    float64
+    avg_avg_defensive_rebounds    float64
+    avg_avg_rebounds              float64
+    avg_avg_assists               float64
+    avg_avg_steals                float64
+    dtype: object
     201
            avg_avg_points  avg_games_played  avg_field_goal_pct  avg_avg_assists  \
     count     1168.000000       1168.000000         1168.000000      1168.000000   
