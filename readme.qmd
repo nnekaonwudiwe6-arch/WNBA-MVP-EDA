@@ -33,7 +33,7 @@ print(wnba_stats[['avg_avg_points','avg_games_played','avg_field_goal_pct','avg_
 
 
 ## EDA
-I noticed that my dataset had columns completely empty. I dropped those columns and recheck the shape of my data. Some columns have multiple missing values due to them not earning shares of the MVP award votes. Some rows look like duplicates since the award column is exploded. Eaxh award has its own line for each player for each season. Someone like A'ja Wilson might have ten lines in 2025 due to the plethora of awards she's won.
+I noticed that my dataset had columns completely empty. I dropped those columns and recheck the shape of my data. Some columns have multiple missing values due to them not earning shares of the MVP award votes. Some rows look like duplicates since the award column is exploded. Each award has its own line for each player for each season. Someone like A'ja Wilson might have ten lines in 2025 due to the plethora of awards she's won.
 
 ```{python}
 wnba_stats.isna().sum().sort_values(ascending=False)
@@ -51,7 +51,7 @@ print(wnba_stats.isna().sum().sort_values(ascending=False).head(10))
 
 ## HeatMap of 2025 WNBA MVP Candidates
 
-The Heatmap below is used to show the All-WNBA First team Selections for the 2025 season. In addition, I added Breanna Stewart who spent a lot of time injured but arguably would have been a top candidate. The heatmap compares players' statistics to each other in the year where A’ja Wilson was heavily compared to Naphessa Collier. It was a nail biter race up until Napheesa got injured. Her lack of availability while A’ja Wilson was peaking did not help her MVP case. Across the numbers, A’ja leads in Points,Rebounds, Steals and Blocks. Alyssa Thomas leads in assists and FG%. These differences highlight the importance of considering multiple performance indicators when evaluating MVP candidates. 
+The Heatmap below is used to show the All-WNBA First team Selections for the 2025 season. In addition, I added Breanna Stewart who spent a lot of time injured but arguably would have been a top candidate. The heatmap compares players' statistics to each other in the year where A’ja Wilson was heavily compared to Napheesa Collier. It was a nail biter race up until Napheesa got injured. Her lack of availability while A’ja Wilson was peaking did not help her MVP case. Across the numbers, A’ja leads in Points, Rebounds and Blocks. Alyssa Thomas leads in assists and FG%. These differences highlight the importance of considering multiple performance indicators when evaluating MVP candidates. 
 
 ```{python}
 
@@ -129,7 +129,7 @@ plt.show()
 ```
 
 
-## MVP Voting Share vs. Player Performance
+## MVP Voting Share vs. Player Scoring Performance
 
 Here I made a data frame with only stats from the 2025 season for players who had a voter share in that year. I also dropped duplicates here for the same reason as explained in the next section. I sorted the values by the players with the highest voter share. 
 
@@ -155,7 +155,7 @@ print(
 
 ## MVP Voting Share vs. Player Scoring Performance (Visualization)
 
-I created a scatterplot that shows the relationship between a Players points averages and the share of MVP votes that they got. The question to ask is "Does a player Points Per Game affect the MVP voting results?" The scatterplot shows that when you average more points, you get more votes. The two individuals with the highest voter shares also averaged the most points per game. The is the 3rd in voting shares: Alyssa Thomas. She was in the bottom four in PPG for the people who recieved shares. This is because of her other high averages shown in the heatmap and overall win-loss record for the season.
+I created a scatterplot that shows the relationship between a Players' scoring averages and the share of MVP votes that they got. The question to ask is "Does a player Points Per Game affect the MVP voting results?" The scatterplot shows that there is a positive association among between high scoring and the distribution of votes. The two individuals with the highest voter shares also averaged the most points per game. But scoring alone does not explain how the voters vote. Alyssa Thomas finished 3rd in MVP voter shares but in the bottom four in PPG for the people who recieved shares. Making her a bit of an outlier.
 
 ```{python}
 
@@ -188,11 +188,11 @@ plt.show()
 ```
 
 
-## Does Versatilty matter in MVP Voting?
+## Does Versatility matter in MVP Voting?
 
-The idea of this question was simple, did scoring alone cause A'ja and Napheesa to be as high in voter shares as they were? They both had very large shares with a high PPG. Below, I make a copy of the dataset to filter only the 2025 season. I then make another copy to limit the games played to be at least 22 games. (Half of a WNBA season)
+The idea of this question was simple, did scoring alone cause A'ja and Napheesa to be as high in voter shares as they were? They both had very large shares with a high PPG. Below, I make a copy of the dataset to filter only the 2025 season. I then make another copy to limit the games played to be at least 22 games. (Half of a WNBA season). This is not an official WNBA eligibility rule but simply my analytical choice.
 
-I drop duplicate rows and make a column for just the stats that are of interest to me. I make a rank column for all the statistics chosen so that we can see which players are prominent in multiple aspects of the game. I glanced through A'ja Wilson's rankings and she was top 5 in 4 categories!
+I drop duplicate rows and make a column for just the stats that are of interest to me. I make a rank column for all the statistics chosen so that we can see which players are prominent in multiple aspects of the game. I glanced through A'ja Wilson's rankings and she was top 3 in 4 categories!
 
 
 ```{python}
@@ -264,7 +264,7 @@ print(
 ```
 
 
-Here I made a rank_cols list and a Top 3 count column. This column summed up the amount of times each player was ranked top 5 in a category. I viewed the first 15 of that. There was a large tie with multiple players being in the top 5 for only one category. 
+Here I made a rank_cols list and a Top 3 count column. This column summed up the amount of times each player was ranked top 3 in a category. I viewed the first 15 of that. There was a large tie with multiple players being in the top 3 for only one category. 
 
 
 ```{python}
@@ -289,7 +289,7 @@ print(
 
 ## Top 3 Statistical Ranking Chart Visualization
 
-I created a barplot of the Top 3 Count column and A'ja Wilson had the highest with having Top 5 stats in 4 of the 5 categories. Followed by Alyssa Thomas with 3 and then Naphessa Collier with 2. 
+I created a barplot of the Top 3 Count column and A'ja Wilson had the highest with having Top 3 stats in 4 of the 5 categories. Followed by Alyssa Thomas with 3 and then Napheesa Collier with 2. 
 
 
 ```{python}
@@ -316,12 +316,17 @@ plt.tight_layout()
 plt.show()
 
 
-
-
 ```
 
+
+## Key Takeaways & Insights
+The findings from this project suggest that evaluating based on scoring alone may overlook other important contributions. For example, Alyssa Thomas finished third in MVP voting while averaging fewer points than multiple candidates. Her top three rankings across other statistical categories shows the importance of being well-rounded. 
+
+For basketball analysts and front offices, these findings can reinforce the value of examining a player's overall statistical profile. Scoring, playmaking, rebounding, defending and availabilty can provide a more complete picture. However, these statistics should be considered alongside team performance and other advanced metrics. Not just player value alone.
 
 
 ## Conclusion
 
-A lot goes into deciding who the MVP is. Multiple factors such as Win/Loss percentage, statistics and even availability are taken into consideration. This project was used to further prove not just the importance of scoring, but of being a well rounded player. A'ja Wilson did not get a huge chunk of voter shares because she averages the most points, but because she proved to be amongst the best in 4 major catergoies. 
+The goal of this project was to investigate whether A'ja Wilson's 2025 MVP victory was supported by her overall statistical performance. Through three visualizations, I found that multiple factors contribute to MVP evaluation. She dominated all but one of them. She ranked top 3 in four out of the five caterogies looked at. This provides much context for her MVP case. 
+
+However, this analysis alone cannot decide what factors influenced voters. With additional data, I would like to examine how team performance related to MVP voting. This would provide me the oppourtunity to understand a player's value and could help identify future potential MVP candidates.
