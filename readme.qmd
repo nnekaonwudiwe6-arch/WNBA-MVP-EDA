@@ -24,7 +24,6 @@ wnba_stats = pd.read_csv("/Users/nnekaonwudiwe/Desktop/Machine_Learning/Project_
 
 wnba_stats.shape
 wnba_stats.dtypes
-wnba_stats.info()
 
 print(wnba_stats['full_name'].nunique())
 
